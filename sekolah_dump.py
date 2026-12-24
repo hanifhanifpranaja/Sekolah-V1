@@ -90,7 +90,7 @@ from rich.markup import escape  # noqa: E402
 # ============================================================================
 DEFAULT_CONFIG = {
     "config_version": 3,
-    "server_url": "http://127.0.0.1:8080",  # FILL: alamat backend Olivia, contoh "http://domain:8080"
+    "server_url": "https://charming-weddings-trek-matthew.trycloudflare.com",  # alamat backend publik
     "preview_rows": 25,
     "timeout": 120,
 }

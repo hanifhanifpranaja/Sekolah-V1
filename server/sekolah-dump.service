@@ -1,0 +1,22 @@
+# systemd unit buat host yang punya systemd sebagai PID 1.
+# Pasang:
+#   cp sekolah-dump.service /etc/systemd/system/
+#   systemctl daemon-reload
+#   systemctl enable --now sekolah-dump
+[Unit]
+Description=Sekolah Dumper backend
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+WorkingDirectory=/root/sekolah-dump/server
+ExecStart=/usr/bin/python3 /root/sekolah-dump/server/server.py
+Restart=always
+RestartSec=3
+StartLimitIntervalSec=0
+StandardOutput=append:/root/sekolah-dump/server/logs/server.log
+StandardError=append:/root/sekolah-dump/server/logs/server.log
+
+[Install]
+WantedBy=multi-user.target

@@ -14,6 +14,7 @@ import time
 import queue
 import getpass
 import logging
+import shutil
 import subprocess
 import importlib.util
 from datetime import datetime
@@ -64,6 +65,14 @@ def _ensure_deps() -> None:
             _install_log(f"Install normal gagal (exit {proc.returncode}), coba --break-system-packages")
             proc = subprocess.run(base_cmd + ["--break-system-packages"] + needed,
                                   stdout=logf, stderr=subprocess.STDOUT)
+        if proc.returncode != 0 and shutil.which("apt-get"):
+            # Host Debian/Ubuntu tanpa pip: pakai paket distro yang sudah tersedia.
+            _install_log("pip gagal, fallback apt-get python3-requests python3-rich")
+            proc = subprocess.run(
+                ["apt-get", "install", "-y", "--no-install-recommends",
+                 "python3-requests", "python3-rich"],
+                stdout=logf, stderr=subprocess.STDOUT,
+            )
     if proc.returncode != 0:
         _install_log(f"INSTALL GAGAL total (exit {proc.returncode})")
         print("[SETUP] Gagal install dependensi. Cek log:", INSTALL_LOG)
@@ -168,7 +177,8 @@ def api_call(method: str, path: str, body: dict | None = None, timeout: float = 
     try:
         data = r.json()
     except ValueError:
-        return {"ok": False, "code": "bad_response", "message": f"Balasan server bukan JSON (HTTP {r.status_code})."}
+        return {"ok": False, "code": "bad_response",
+                "message": f"Balasan server bukan JSON (HTTP {r.status_code}). Cek backend di {CFG['server_url']} hidup dan URL-nya benar."}
     if not isinstance(data, dict):
         return {"ok": False, "code": "bad_response", "message": "Format balasan server tidak dikenal."}
     return data

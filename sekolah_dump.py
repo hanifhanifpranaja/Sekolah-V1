@@ -39,6 +39,70 @@ LOG_DIR.mkdir(parents=True, exist_ok=True)
 DUMPS_DIR.mkdir(parents=True, exist_ok=True)
 
 
+# ------------------------- SETUP UI (tanpa dependensi) ---------------------
+_IS_TTY = sys.stdout.isatty()
+_SETUP_ANIM = _IS_TTY and not os.environ.get("SEKOLAH_NO_ANIM")
+_SETUP_FRAMES = "⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏"
+_ANSI_RESET = "\033[0m"
+_ANSI_BOLD = "\033[1m"
+_ANSI_DIM = "\033[2m"
+_ANSI_CYAN = "\033[96m"
+_ANSI_GREEN = "\033[92m"
+_ANSI_RED = "\033[91m"
+
+
+def _ansi(code: str, text: str) -> str:
+    return f"{code}{text}{_ANSI_RESET}" if _IS_TTY else text
+
+
+def _setup_header() -> None:
+    if _IS_TTY:
+        sys.stdout.write("\033[2J\033[H")
+    logo = (
+        "███████╗███████╗██╗  ██╗ ██████╗ ██╗      █████╗ ██╗  ██╗\n"
+        "██╔════╝██╔════╝██║ ██╔╝██╔═══██╗██║     ██╔══██╗██║  ██║\n"
+        "███████╗█████╗  █████╔╝ ██║   ██║██║     ███████║███████║\n"
+        "╚════██║██╔══╝  ██╔═██╗ ██║   ██║██║     ██╔══██║██╔══██║\n"
+        "███████║███████╗██║  ██╗╚██████╔╝███████╗██║  ██║██║  ██║\n"
+        "╚══════╝╚══════╝╚═╝  ╚═╝ ╚═════╝ ╚══════╝╚═╝  ╚═╝╚═╝  ╚═╝"
+    )
+    for line in logo.splitlines():
+        print(_ansi(_ANSI_BOLD + _ANSI_CYAN, line))
+    print(_ansi(_ANSI_BOLD, "             S E T U P   D E P E N D E N S I"))
+    print()
+
+
+def _setup_box(title: str, lines: list[str], color: str = _ANSI_CYAN) -> None:
+    content = max([len(line) for line in lines] + [len(title) + 4])
+    top = f"╭─ {title} " + "─" * max(0, content - len(title) - 1) + "╮"
+    bottom = "╰" + "─" * (len(top) - 2) + "╯"
+    print(_ansi(color, top))
+    for line in lines:
+        print(_ansi(color, "│") + " " + line.ljust(content) + " " + _ansi(color, "│"))
+    print(_ansi(color, bottom))
+
+
+def _run_install_step(label: str, cmd: list[str], logf) -> int:
+    proc = subprocess.Popen(cmd, stdout=logf, stderr=subprocess.STDOUT)
+    if not _SETUP_ANIM:
+        print(f"  › {label}")
+        return proc.wait()
+    start = time.time()
+    i = 0
+    while proc.poll() is None:
+        elapsed = time.time() - start
+        sys.stdout.write(
+            f"\r  {_ANSI_CYAN}{_SETUP_FRAMES[i % len(_SETUP_FRAMES)]}{_ANSI_RESET} "
+            f"{label} {_ANSI_DIM}{elapsed:4.1f}s{_ANSI_RESET}"
+        )
+        sys.stdout.flush()
+        time.sleep(0.08)
+        i += 1
+    sys.stdout.write("\r" + " " * (len(label) + 26) + "\r")
+    sys.stdout.flush()
+    return proc.wait()
+
+
 # ------------------------- AUTO INSTALL DEPENDENSI -------------------------
 def _install_log(msg: str) -> None:
     try:
@@ -49,38 +113,54 @@ def _install_log(msg: str) -> None:
 
 
 def _ensure_deps() -> None:
-    needed = []
-    for module, package in (("requests", "requests"), ("rich", "rich")):
-        if importlib.util.find_spec(module) is None:
-            needed.append(package)
-    if not needed:
+    missing = [(module, package) for module, package in (("requests", "requests"), ("rich", "rich"))
+               if importlib.util.find_spec(module) is None]
+    if not missing:
         return
+    needed = [package for _, package in missing]
+    pyver = f"{sys.version_info.major}.{sys.version_info.minor}.{sys.version_info.micro}"
     _install_log("Dependensi belum ada: " + ", ".join(needed))
-    print("[SETUP] Pertama kali jalan - install dependensi:", ", ".join(needed))
-    print("[SETUP] Log install:", INSTALL_LOG)
+
+    _setup_header()
+    _setup_box("SETUP DEPENDENSI", [
+        f"Paket belum terpasang : {', '.join(needed)}",
+        f"Python                : {sys.executable} (v{pyver})",
+        f"Log instalasi         : {INSTALL_LOG}",
+    ])
+    print()
+
     base_cmd = [sys.executable, "-m", "pip", "install", "--quiet", "--disable-pip-version-check"]
     with open(INSTALL_LOG, "a", encoding="utf-8") as logf:
-        proc = subprocess.run(base_cmd + needed, stdout=logf, stderr=subprocess.STDOUT)
-        if proc.returncode != 0:
-            _install_log(f"Install normal gagal (exit {proc.returncode}), coba --break-system-packages")
-            proc = subprocess.run(base_cmd + ["--break-system-packages"] + needed,
-                                  stdout=logf, stderr=subprocess.STDOUT)
-        if proc.returncode != 0 and shutil.which("apt-get"):
+        _install_log("Mulai install dependensi: " + ", ".join(needed))
+        rc = _run_install_step("Menginstal paket via pip...", base_cmd + needed, logf)
+        if rc != 0:
+            _install_log(f"Install normal gagal (exit {rc}), coba --break-system-packages")
+            rc = _run_install_step("Menginstal ulang via pip --break-system-packages...",
+                                   base_cmd + ["--break-system-packages"] + needed, logf)
+        if rc != 0 and shutil.which("apt-get"):
             # Host Debian/Ubuntu tanpa pip: pakai paket distro yang sudah tersedia.
             _install_log("pip gagal, fallback apt-get python3-requests python3-rich")
-            proc = subprocess.run(
-                ["apt-get", "install", "-y", "--no-install-recommends",
-                 "python3-requests", "python3-rich"],
-                stdout=logf, stderr=subprocess.STDOUT,
-            )
-    if proc.returncode != 0:
-        _install_log(f"INSTALL GAGAL total (exit {proc.returncode})")
-        print("[SETUP] Gagal install dependensi. Cek log:", INSTALL_LOG)
-        print("        Manual:", sys.executable, "-m", "pip", "install", *needed)
+            rc = _run_install_step("Menginstal paket sistem via apt-get...",
+                                   ["apt-get", "install", "-y", "--no-install-recommends",
+                                    "python3-requests", "python3-rich"], logf)
+    print()
+    if rc != 0:
+        _install_log(f"INSTALL GAGAL total (exit {rc})")
+        _setup_box("INSTALASI GAGAL", [
+            f"Kode keluar : {rc}",
+            f"Cek log     : {INSTALL_LOG}",
+            f"Manual      : {sys.executable} -m pip install {' '.join(needed)}",
+        ], _ANSI_RED)
         sys.exit(1)
     _install_log("Dependensi berhasil diinstall: " + ", ".join(needed))
-    print("[SETUP] Beres. Membuka tools...")
-    time.sleep(1)
+    _setup_box("INSTALASI SELESAI", [
+        f"Paket terpasang : {', '.join(needed)}",
+        "Status          : OK — membuka tools...",
+    ], _ANSI_GREEN)
+    print()
+    sys.stdout.flush()
+    if _SETUP_ANIM:
+        time.sleep(0.8)
     os.execv(sys.executable, [sys.executable, *sys.argv])
 
 

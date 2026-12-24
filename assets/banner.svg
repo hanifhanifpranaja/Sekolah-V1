@@ -1,0 +1,80 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1280" height="380" viewBox="0 0 1280 380" role="img" aria-label="Sekolah Dumper banner">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#07111f"/>
+      <stop offset="0.55" stop-color="#0b1324"/>
+      <stop offset="1" stop-color="#140d24"/>
+    </linearGradient>
+    <linearGradient id="title" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#67e8f9"/>
+      <stop offset="0.55" stop-color="#a78bfa"/>
+      <stop offset="1" stop-color="#f472b6"/>
+    </linearGradient>
+    <linearGradient id="card" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#111c31"/>
+      <stop offset="1" stop-color="#0a1222"/>
+    </linearGradient>
+    <filter id="glow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="16" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+    <pattern id="grid" width="32" height="32" patternUnits="userSpaceOnUse">
+      <path d="M 32 0 L 0 0 0 32" fill="none" stroke="#60a5fa" stroke-opacity="0.07" stroke-width="1"/>
+    </pattern>
+  </defs>
+
+  <rect width="1280" height="380" rx="22" fill="url(#bg)"/>
+  <rect width="1280" height="380" rx="22" fill="url(#grid)"/>
+  <circle cx="1040" cy="30" r="190" fill="#22d3ee" opacity="0.09" filter="url(#glow)"/>
+  <circle cx="1160" cy="340" r="180" fill="#f472b6" opacity="0.08" filter="url(#glow)"/>
+  <circle cx="120" cy="350" r="160" fill="#a78bfa" opacity="0.07" filter="url(#glow)"/>
+
+  <rect x="1" y="1" width="1278" height="378" rx="21" fill="none" stroke="#334155" stroke-opacity="0.6" stroke-width="2"/>
+
+  <g font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace">
+    <rect x="64" y="50" width="304" height="34" rx="17" fill="#0f2a3a" stroke="#22d3ee" stroke-opacity="0.35"/>
+    <circle cx="84" cy="67" r="5" fill="#34d399"/>
+    <text x="98" y="72" fill="#a5f3fc" font-size="13" font-weight="700" letter-spacing="1.4">CLIENT PUBLIC · KEY PRIVATE</text>
+
+    <text x="64" y="164" fill="url(#title)" font-size="68" font-weight="800" letter-spacing="1.5" filter="url(#glow)">SEKOLAH DUMPER</text>
+    <text x="66" y="205" fill="#e2e8f0" font-size="22" font-weight="600" letter-spacing="4">NPSN EDITION · CLI TOOLKIT</text>
+
+    <text x="66" y="260" fill="#94a3b8" font-size="15">Dump data sekolah lewat NPSN · token harian · panel developer · backend privat</text>
+
+    <g font-size="14" font-weight="700">
+      <rect x="64" y="294" width="128" height="34" rx="9" fill="#112235" stroke="#38bdf8" stroke-opacity="0.4"/>
+      <text x="128" y="316" fill="#7dd3fc" text-anchor="middle">Python 3.10+</text>
+
+      <rect x="204" y="294" width="94" height="34" rx="9" fill="#171a34" stroke="#a78bfa" stroke-opacity="0.45"/>
+      <text x="251" y="316" fill="#c4b5fd" text-anchor="middle">v1.2.0</text>
+
+      <rect x="310" y="294" width="182" height="34" rx="9" fill="#241528" stroke="#f472b6" stroke-opacity="0.4"/>
+      <text x="401" y="316" fill="#f9a8d4" text-anchor="middle">Client → Backend</text>
+
+      <rect x="504" y="294" width="122" height="34" rx="9" fill="#10251f" stroke="#34d399" stroke-opacity="0.4"/>
+      <text x="565" y="316" fill="#6ee7b7" text-anchor="middle">MIT License</text>
+    </g>
+
+    <g transform="translate(872 48)">
+      <rect x="0" y="0" width="344" height="284" rx="18" fill="url(#card)" stroke="#334155" stroke-width="1.5"/>
+      <rect x="0" y="0" width="344" height="42" rx="18" fill="#0f172a"/>
+      <rect x="0" y="24" width="344" height="18" fill="#0f172a"/>
+      <circle cx="24" cy="21" r="6" fill="#fb7185"/>
+      <circle cx="44" cy="21" r="6" fill="#fbbf24"/>
+      <circle cx="64" cy="21" r="6" fill="#34d399"/>
+      <text x="172" y="26" fill="#64748b" font-size="12" text-anchor="middle">sekolah_dump.py</text>
+
+      <text x="24" y="76" fill="#67e8f9" font-size="14">$ python3 sekolah_dump.py</text>
+      <text x="24" y="108" fill="#94a3b8" font-size="14">login  <tspan fill="#e2e8f0">budi</tspan> <tspan fill="#64748b">(user)</tspan></text>
+      <text x="24" y="138" fill="#94a3b8" font-size="14">token  <tspan fill="#6ee7b7" font-weight="700">2/2</tspan></text>
+      <text x="24" y="168" fill="#94a3b8" font-size="14">status <tspan fill="#34d399" font-weight="700">● Online</tspan></text>
+      <text x="24" y="198" fill="#94a3b8" font-size="14">NPSN   <tspan fill="#e2e8f0">20310443</tspan></text>
+
+      <rect x="20" y="220" width="304" height="42" rx="10" fill="#0f2a22" stroke="#34d399" stroke-opacity="0.45"/>
+      <text x="36" y="247" fill="#6ee7b7" font-size="14" font-weight="700">✓ 625 siswa · JSON + CSV saved</text>
+    </g>
+  </g>
+</svg>

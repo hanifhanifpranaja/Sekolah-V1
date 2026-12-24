@@ -1,0 +1,18 @@
+{
+  "bind": "0.0.0.0",
+  "port": 8080,
+  "api_base": "https://api.dorkmux1337.my.id",
+  "api_key": "ISI_API_KEY_PENJUAL_DI_SINI",
+  "dump_path": "/dumpsekolah",
+  "api_key_param": "apikey",
+  "query_param": "query",
+  "health_path": "/",
+  "developer": "ollie",
+  "version": "1.2.0",
+  "dev_username": "developer",
+  "dev_password": "ganti-password-developer",
+  "daily_tokens": 2,
+  "online_window_sec": 300,
+  "upstream_timeout": 90,
+  "seller_note": "KALAU LAMA MUNCUL DATANYA JANGAN DI MUAT ULANG, TUNGGUIN AJA. JANGAN SPAM KALO GA MAU DI BLOK OTOMATIS SAMA SISTEM."
+}

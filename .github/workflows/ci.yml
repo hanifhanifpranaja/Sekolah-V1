@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  compile:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile check
+        run: python -m py_compile sekolah_dump.py server/server.py
+      - name: Ensure private config is not tracked
+        run: |
+          if git ls-files --error-unmatch server/server_config.json >/dev/null 2>&1; then
+            echo "server/server_config.json must never be committed"
+            exit 1
+          fi

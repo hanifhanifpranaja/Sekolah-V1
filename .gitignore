@@ -1,0 +1,13 @@
+# --- RAHASIA: JANGAN PERNAH MASUK GIT ---
+server/server_config.json
+*.env
+.env
+
+# --- DATA RUNTIME ---
+*.sqlite3
+*.sqlite3-wal
+*.sqlite3-shm
+logs/
+dumps/
+__pycache__/
+*.pyc
